@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Guide Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="app-page">
+  <header>
+    <strong>Employee Guide Assistant</strong>
+    <div><span id="identity"></span> <button id="logout">Sign out</button></div>
+  </header>
+  <nav>
+    <button class="tab active" data-panel="chat-panel">Chat</button>
+    <button class="tab" data-panel="history-panel">History</button>
+    <button class="tab" data-panel="admin-panel" id="admin-tab" hidden>Admin</button>
+  </nav>
+  <main>
+    <section class="panel active" id="chat-panel">
+      <div class="toolbar">
+        <button class="primary" id="new-conversation">New conversation</button>
+        <label for="provider">Chat model</label>
+        <select id="provider">
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
+        <strong id="conversation-title" class="muted">Choose or start a conversation</strong>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+      <form class="chat-form" id="chat-form">
+        <textarea id="question" maxlength="4000" placeholder="Ask a question about the employee guide..." required></textarea>
+        <button class="primary" type="submit">Send</button>
+      </form>
+      <p class="muted">Token counts are shown when the selected provider returns usage metadata.</p>
+      <p id="chat-status" class="status" role="status"></p>
+    </section>
+    <section class="panel" id="history-panel">
+      <h2>Conversation history</h2>
+      <p class="muted">Your conversations are saved to this account and remain available after signing out.</p>
+      <div id="history-list"></div>
+    </section>
+    <section class="panel" id="admin-panel">
+      <h2>Administration</h2>
+      <h3>Active handbook</h3>
+      <p id="active-handbook" class="muted">Loading...</p>
+      <form id="upload-form">
+        <label for="handbook-file">Upload a PDF to rebuild the active index</label>
+        <div class="toolbar">
+          <input id="handbook-file" type="file" accept=".pdf,application/pdf" required>
+          <button class="primary" type="submit">Upload and refresh</button>
+        </div>
+      </form>
+      <p id="upload-status" class="status" role="status"></p>
+      <h3>All-account token summary</h3>
+      <div id="usage-summary">Loading...</div>
+    </section>
+  </main>
+  <script defer src="/static/app.js"></script>
+</body>
+</html>

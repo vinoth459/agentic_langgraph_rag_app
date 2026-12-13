@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROITBRIDGE HR Assistant — Presentation Deck</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background: #030816;
+      font-family: 'Poppins', sans-serif;
+      color: #0a1428;
+      overflow: hidden;
+    }
+    
+    /* Horizontal Viewport Container */
+    .deck-viewport {
+      display: flex;
+      flex-direction: row;
+      width: 100vw;
+      height: 100vh;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .deck-viewport::-webkit-scrollbar {
+      display: none; /* Clean presentation look */
+    }
+
+    /* Strict Slide Container Isolation - Prevents Overlapping */
+    .slide-wrapper {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100vh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 40px;
+      box-sizing: border-box;
+      background: #030816;
+    }
+
+    /* Slide Content Card Frame */
+    .slide-card {
+      width: 100%;
+      max-width: 1280px;
+      height: 100%;
+      max-height: 720px;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 36px 48px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      border-radius: 12px;
+    }
+
+    /* Decorative Left Edge Accent */
+    .slide-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 12px;
+      background: linear-gradient(180deg, #0a1f44 0%, #38bdf8 100%);
+      z-index: 5;
+    }
+
+    .brand-logo {
+      position: absolute;
+      top: 24px;
+      right: 48px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0a1f44;
+      letter-spacing: 0.1em;
+      z-index: 10;
+    }
+    .brand-logo span { color: #1aa3e8; }
+
+    /* Kickers & Headers */
+    .kicker {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #1aa3e8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .kicker::before {
+      content: "";
+      width: 20px;
+      height: 2px;
+      background: #1aa3e8;
+      display: inline-block;
+    }
+    .slide-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0a1f44;
+      line-height: 1.15;
+      margin: 0 0 14px 0;
+    }
+
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0a1f44;
+      background: rgba(26,163,232,0.12);
+      border: 1px solid rgba(26,163,232,0.4);
+      border-radius: 4px;
+      padding: 4px 10px;
+      display: inline-block;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(10,31,68,0.12);
+      border-radius: 8px;
+      padding: 14px 18px;
+      box-shadow: 0 4px 12px rgba(10,31,68,0.04);
+    }
+    .card.accent { border-left: 4px solid #1aa3e8; }
+    .card-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0a1f44;
+      margin-bottom: 4px;
+    }
+    .card-body {
+      font-size: 12px;
+      color: #5b6b82;
+      line-height: 1.4;
+    }
+
+    /* Diagram Canvas Wrapper */
+    .diagram-frame {
+      width: 100%;
+      height: 400px;
+      background: #06132e;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: 1px solid rgba(26,163,232,0.3);
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .diagram-frame svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Comparison Styling Slide 2 */
+    .compare-container {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+    }
+    .compare-box {
+      flex: 1;
+      border-radius: 8px;
+      padding: 24px;
+      background: #ffffff;
+      border: 1px solid rgba(10,31,68,0.12);
+    }
+    .compare-box.old { border: 1px dashed rgba(10,31,68,0.3); background: #fafbfc; }
+    .compare-box.new { border-top: 4px solid #1aa3e8; border-color: rgba(26,163,232,0.4); }
+    .compare-box h4 {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+      color: #1aa3e8;
+    }
+
+    .slide-number {
+      position: absolute;
+      bottom: 20px;
+      right: 48px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: #5b6b82;
+    }
+
+    /* Fixed Navigation Bar Controls */
+    .nav-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(6, 19, 46, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(26, 163, 232, 0.4);
+      border-radius: 30px;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      z-index: 1000;
+      color: #ffffff;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .nav-btn {
+      background: #1aa3e8;
+      color: #ffffff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: #38bdf8;
+      transform: scale(1.08);
+    }
+    .nav-btn:disabled {
+      background: #334155;
+      cursor: not-allowed;
+      transform: none;
+      opacity: 0.5;
+    }
+    .nav-indicator {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+      min-width: 100px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Navigation Controls -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" title="Previous Slide">&#8592;</button>
+    <div class="nav-indicator" id="navIndicator">Slide 1 of 8</div>
+    <button class="nav-btn" id="nextBtn" title="Next Slide">&#8594;</button>
+  </div>
+
+  <!-- Main Horizontal Viewport Container -->
+  <div class="deck-viewport" id="viewport">
+
+    <!-- SLIDE 1: Title Slide -->
+    <div class="slide-wrapper" id="slide1">
+      <div class="slide-card" style="justify-content: center; background: linear-gradient(135deg, #ffffff 0%, #f4f8fc 100%);">
+        <div class="brand-logo">PROITBRIDGE <span>HR ASSISTANT</span></div>
+        <div class="kicker">Project Presentation</div>
+        <h1 class="slide-title" style="font-size: 50px; line-height: 1.05; margin-bottom: 16px;">
+          PROITBRIDGE<br><span style="color: #1aa3e8;">HR Assistant</span>
+        </h1>
+        <p style="font-size: 19px; color: #5b6b82; margin-bottom: 24px; max-width: 800px;">
+          A handbook-grounded HR assistant with policy retrieval, deterministic tools, and persistent knowledge storage
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <span class="tag">RAG Pipeline</span>
+          <span class="tag">Python</span>
+          <span class="tag">FastAPI</span>
+          <span class="tag">LangGraph</span>
+          <span class="tag">Chroma</span>
+          <span class="tag">OpenAI + Gemini</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Problem Statement -->
+    <div class="slide-wrapper" id="slide2">
+      <div class="slide-card">
+        <div class="brand-logo">PROITBRIDGE <span>HR ASSISTANT</span></div>
+        <div class="kicker">Problem Statement</div>
+        <h2 class="slide-title">Traditional Policy Search vs. RAG AI Assistant</h2>
+        <div class="compare-container" style="flex-grow: 1; align-items: center;">
+          <div class="compare-box old">
+            <h4 style="color: #5b6b82;">Traditional Manual Search</h4>
+            <ul style="padding-left: 20px; font-size: 14px; color: #0a1f44; line-height: 1.8;">
+              <li>Finding a specific rule in a long employee handbook takes time.</li>
+              <li>Policy wording and exceptions can be difficult to interpret.</li>
+              <li>Leave, payroll, travel, and reimbursement checks are repetitive.</li>
+              <li>Employees need answers tied to the current handbook, not guesses.</li>
+            </ul>
+          </div>
+          <div class="compare-box new">
+            <h4>RAG AI Solution</h4>
+            <ul style="padding-left: 20px; font-size: 14px; color: #0a1f44; line-height: 1.8;">
+              <li><b>Handbook-grounded answers:</b> Retrieve relevant passages and cite pages when available.</li>
+              <li><b>Transparent limits:</b> Say when the handbook does not specify an answer.</li>
+              <li><b>Consistent checks:</b> Deterministic tools calculate or validate supported HR requests.</li>
+              <li><b>Conversational access:</b> Use the browser chat with OpenAI or Gemini.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Overall System Architecture -->
+    <div class="slide-wrapper" id="slide3">
+      <div class="slide-card">
+        <div class="brand-logo">PROITBRIDGE <span>HR ASSISTANT</span></div>
+        <div class="kicker">Architecture Overview</div>
+        <h2 class="slide-title">Current Application Architecture</h2>
+        <div class="diagram-frame">
+          <svg viewBox="0 0 1100 360" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#0369a1" />
+              </linearGradient>
+              <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+              </marker>
+            </defs>
+
+            <!-- Browser UI -->
+            <rect x="20" y="40" width="220" height="280" rx="10" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+            <text x="130" y="70" text-anchor="middle" fill="#4ade80" font-weight="bold" font-size="16">Browser UI</text>
+            <text x="130" y="90" text-anchor="middle" fill="#94a3b8" font-size="12">(HTML, CSS, JavaScript)</text>
+            <rect x="40" y="120" width="180" height="180" rx="6" fill="#1e293b"/>
+            <text x="130" y="150" text-anchor="middle" fill="#e2e8f0" font-size="13">Employee workspace</text>
+            <text x="130" y="180" text-anchor="middle" fill="#94a3b8" font-size="11">• Chat + model selector</text>
+            <text x="130" y="205" text-anchor="middle" fill="#94a3b8" font-size="11">• Account-scoped history</text>
+            <text x="130" y="230" text-anchor="middle" fill="#94a3b8" font-size="11">• Admin upload + usage</text>
+
+            <!-- FastAPI and LangGraph -->
+            <rect x="360" y="40" width="360" height="280" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="540" y="70" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="16">FastAPI + LangGraph</text>
+            <text x="540" y="90" text-anchor="middle" fill="#94a3b8" font-size="12">(Web API and assistant workflow)</text>
+
+            <rect x="390" y="110" width="300" height="60" rx="6" fill="url(#grad-blue)"/>
+            <text x="540" y="135" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">FastAPI application (web/app.py)</text>
+            <text x="540" y="155" text-anchor="middle" fill="#e0f2fe" font-size="11">Authentication, chat, uploads, usage</text>
+
+            <rect x="390" y="190" width="140" height="110" rx="6" fill="#1e293b" stroke="#0284c7"/>
+            <text x="460" y="215" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="13">Policy RAG</text>
+            <text x="460" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">Chroma retrieval</text>
+            <text x="460" y="255" text-anchor="middle" fill="#94a3b8" font-size="11">Handbook context</text>
+
+            <rect x="550" y="190" width="140" height="110" rx="6" fill="#1e293b" stroke="#a855f7"/>
+            <text x="620" y="215" text-anchor="middle" fill="#c084fc" font-weight="bold" font-size="13">HR Tools</text>
+            <text x="620" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">7 deterministic</text>
+            <text x="620" y="255" text-anchor="middle" fill="#94a3b8" font-size="11">Policy checks + math</text>
+
+            <!-- Persistent knowledge and model providers -->
+            <rect x="830" y="40" width="250" height="130" rx="10" fill="#0f172a" stroke="#a855f7" stroke-width="2"/>
+            <text x="955" y="70" text-anchor="middle" fill="#c084fc" font-weight="bold" font-size="15">Chroma Vector Store</text>
+            <text x="955" y="95" text-anchor="middle" fill="#e9d5ff" font-size="12">Persistent local index</text>
+            <text x="955" y="120" text-anchor="middle" fill="#94a3b8" font-size="11">artifacts/vector_db/</text>
+
+            <rect x="830" y="190" width="250" height="130" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
+            <text x="955" y="220" text-anchor="middle" fill="#fb7185" font-weight="bold" font-size="15">OpenAI / Gemini</text>
+            <text x="955" y="245" text-anchor="middle" fill="#fecdd3" font-size="12">Selectable chat provider</text>
+            <text x="955" y="270" text-anchor="middle" fill="#94a3b8" font-size="11">Embeddings configured separately</text>
+
+            <!-- Arrows -->
+            <path d="M 240 180 L 360 180" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+            <path d="M 720 105 L 830 105" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+            <path d="M 720 255 L 830 255" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+          </svg>
+        </div>
+        <div style="display: flex; gap: 16px; flex-grow: 1;">
+          <div class="card accent" style="flex: 1;">
+            <div class="card-title">Browser + API</div>
+            <p class="card-body">FastAPI serves the chat, history, sign-in, and admin interface through static HTML, CSS, and JavaScript.</p>
+          </div>
+          <div class="card accent" style="flex: 1;">
+            <div class="card-title">Vector Store & Embeddings</div>
+            <p class="card-body">Configured OpenAI or Gemini embeddings are stored in the persistent local Chroma database.</p>
+          </div>
+          <div class="card accent" style="flex: 1;">
+            <div class="card-title">LLM & RAG Pipeline</div>
+            <p class="card-body">LangGraph routes questions to handbook retrieval, deterministic HR tools, or a fixed out-of-scope response.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Web-App Startup -->
+    <div class="slide-wrapper" id="slide4">
+      <div class="slide-card">
+        <div class="brand-logo">PROITBRIDGE <span>HR ASSISTANT</span></div>
+        <div class="kicker">Startup</div>
+        <h2 class="slide-title">Web-App Startup & Knowledge-Base Initialization</h2>
+        <div class="diagram-frame">
+          <svg viewBox="0 0 1100 360" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="startup-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+              </marker>
+            </defs>
+            <g transform="translate(10, 100)">
+              <!-- Step 1 -->
+              <rect x="0" y="0" width="180" height="120" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">1. Start FastAPI</text>
+              <text x="90" y="60" text-anchor="middle" fill="#e2e8f0" font-size="12">uv run hr-assist-web</text>
+              <text x="90" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">Uvicorn serves the app</text>
+
+              <path d="M 180 60 L 225 60" stroke="#38bdf8" stroke-width="2" marker-end="url(#startup-arrow)"/>
+
+              <!-- Step 2 -->
+              <rect x="225" y="0" width="180" height="120" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="315" y="30" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">2. Resolve Handbook</text>
+              <text x="315" y="60" text-anchor="middle" fill="#e2e8f0" font-size="12">SQLite path or default PDF</text>
+              <text x="315" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">Initialize conversations</text>
+
+              <path d="M 405 60 L 450 60" stroke="#38bdf8" stroke-width="2" marker-end="url(#startup-arrow)"/>
+
+              <!-- Step 3 -->
+              <rect x="450" y="0" width="180" height="120" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+              <text x="540" y="30" text-anchor="middle" fill="#c084fc" font-weight="bold" font-size="14">3. Load + Chunk</text>
+              <text x="540" y="60" text-anchor="middle" fill="#e2e8f0" font-size="12">Read PDF pages</text>
+              <text x="540" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">Keep page metadata</text>
+
+              <path d="M 630 60 L 675 60" stroke="#38bdf8" stroke-width="2" marker-end="url(#startup-arrow)"/>
+
+              <!-- Step 4 -->
+              <rect x="675" y="0" width="180" height="120" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+              <text x="765" y="30" text-anchor="middle" fill="#c084fc" font-weight="bold" font-size="14">4. Chroma Index</text>
+              <text x="765" y="60" text-anchor="middle" fill="#e2e8f0" font-size="12">Reuse or generate</text>
+              <text x="765" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">artifacts/vector_db/</text>
+
+              <path d="M 855 60 L 900 60" stroke="#38bdf8" stroke-width="2" marker-end="url(#startup-arrow)"/>
+
+              <!-- Step 5 -->
+              <rect x="900" y="0" width="170" height="120" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+              <text x="985" y="30" text-anchor="middle" fill="#4ade80" font-weight="bold" font-size="14">5. App Ready</text>
+              <text x="985" y="60" text-anchor="middle" fill="#e2e8f0" font-size="12">Retriever attached</text>
+              <text x="985" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">Chat + admin available</text>
+            </g>
+          </svg>
+        </div>
+        <div style="display: flex; gap: 16px; flex-grow: 1;">
+          <div class="card accent" style="flex: 1;">
+            <div class="card-title">Active Source</div>
+            <p class="card-body">Startup reads the selected handbook path from SQLite, or falls back to the configured default PDF.</p>
+          </div>
+          <div class="card accent" style="flex: 1;">
+            <div class="card-title">Index Reuse</div>
+            <p class="card-body">The handbook and embedding settings identify a Chroma collection; matching persisted vectors are reused.</p>
+          </div>
+          <div class="card accent" style="flex: 1;">
+            <div class="card-title">Ready to Serve</div>
+            <p class="card-body">FastAPI attaches the retriever to app state for chat requests and admin handbook refreshes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   
+    <!-- SLIDE 5: Persistent Knowledge Base -->
+    <div class="slide-wrapper" id="slide5">
+      <div class="slide-card">
+        <div class="brand-logo">PROITBRIDGE <span>HR ASSISTANT</span></div>
+        <div class="kicker">Knowledge Base</div>
+        <h2 class="slide-title">Handbook Index: Build, Persist, Reuse</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; flex: 1; align-content: center;">
+          <div class="card accent" style="min-height: 250px;">
+            <div class="card-title">1. Load the source</div>
+            <p class="card-body">Use the configured handbook or an administrator-uploaded PDF. Pages are split into retrieval chunks while preserving page metadata for citations.</p>
+          </div>
+          <div class="card accent" style="min-height: 250px;">
+            <div class="card-title">2. Identify the index</div>
+            <p class="card-body">A fingerprint combines handbook contents, embedding provider/model, and chunk settings. Each distinct input set maps to its own Chroma collection.</p>
+          </div>
+          <div class="card accent" style="min-height: 250px;">
+            <div class="card-title">3. Reuse or persist</div>
+            <p class="card-body">Matching stored chunk IDs reuse vectors. Changed inputs are embedded and written to the local Chroma database under <code>artifacts/vector_db/</code>.</p>
+          </div>
+        </div>
+        <p class="card-body" style="margin-top: 16px;">Admin uploads are archived under <code>artifacts/processed/</code>; SQLite records the active handbook path. The app switches to the new retriever after indexing succeeds.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Current LangGraph Question Routing -->
+    <div class="slide-wrapper" id="slide6">
+      <div class="slide-card">
+        <div class="brand-logo">PROITBRIDGE <span>HR ASSISTANT</span></div>
+        <div class="kicker">Question Flow</div>
+        <h2 class="slide-title">LangGraph Routes Each Question to the Right Workflow</h2>
+        <div class="compare-container" style="flex: 1; align-items: stretch;">
+          <div class="compare-box new">
+            <h4>Policy question</h4>
+            <ul style="padding-left: 20px; font-size: 13px; color: #0a1f44; line-height: 1.8;">
+              <li>Retrieve relevant chunks from the Chroma index.</li>
+              <li>Answer from handbook context only.</li>
+              <li>Include chapter/page citations when available.</li>
+            </ul>
+          </div>
+          <div class="compare-box new">
+            <h4>HR action</h4>
+            <ul style="padding-left: 20px; font-size: 13px; color: #0a1f44; line-height: 1.8;">
+              <li>Use deterministic tools for calculations and specific request checks.</li>
+              <li>Ask for required inputs instead of guessing.</li>
+              <li>For rejected requests, retrieve policy context to explain the rule.</li>
+            </ul>
+          </div>
+          <div class="compare-box old">
+            <h4 style="color: #5b6b82;">Out of scope</h4>
+            <ul style="padding-left: 20px; font-size: 13px; color: #0a1f44; line-height: 1.8;">
+              <li>Return a fixed message about supported HR topics.</li>
+              <li>Do not run retrieval or HR tools for unrelated questions.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="card-body" style="margin-top: 16px;">The browser app stores conversation messages in account-scoped SQLite and displays token counts when the provider returns usage metadata.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: User and Admin Capabilities -->
+    <div class="slide-wrapper" id="slide7">
+      <div class="slide-card">
+        <div class="brand-logo">PROITBRIDGE <span>HR ASSISTANT</span></div>
+        <div class="kicker">Application Features</div>
+        <h2 class="slide-title">Employee Workspace, Administration & Data</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; flex: 1; align-content: center;">
+          <div class="card accent" style="min-height: 280px;">
+            <div class="card-title">Employee workspace</div>
+            <p class="card-body">Sign in, start conversations, choose OpenAI or Gemini for chat, and revisit account-scoped history. A separate CLI entry point is also available. Token usage appears when returned by the provider.</p>
+          </div>
+          <div class="card accent" style="min-height: 280px;">
+            <div class="card-title">Administrator</div>
+            <p class="card-body">Upload a PDF handbook, rebuild or reuse its index, activate it for chat, and view token-usage totals across accounts and providers.</p>
+          </div>
+          <div class="card accent" style="min-height: 280px;">
+            <div class="card-title">Data & providers</div>
+            <p class="card-body">SQLite stores conversations, messages, active handbook path, and usage. Uploaded PDFs are archived locally; Chroma vectors persist in <code>artifacts/vector_db/</code>. Embedding provider configuration is independent of chat selection.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- SLIDE 8: Closing Slide -->
+    <div class="slide-wrapper" id="slide8">
+      <div class="slide-card" style="justify-content: center; align-items: center; text-align: center; background: #0a1f44; color: #ffffff;">
+        <p style="font-family: 'Space Mono', monospace; font-size: 14px; color: #38bdf8; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px;">
+          PROITBRIDGE HR ASSISTANT
+        </p>
+        <h1 style="font-size: 48px; font-weight: 800; margin-bottom: 16px;">
+          Grounded Answers.<br>Consistent HR Checks.
+        </h1>
+        <div style="width: 60px; height: 3px; background: #1aa3e8;"></div>
+        <p style="font-size: 16px; color: #cbd5e1; margin-top: 18px;">FastAPI · LangGraph · Chroma · OpenAI / Gemini</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Navigation script for Horizontal Viewport
+    const viewport = document.getElementById('viewport');
+    const slides = document.querySelectorAll('.slide-wrapper');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const indicator = document.getElementById('navIndicator');
+
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+
+    function updateNavState() {
+      indicator.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+    }
+
+    function scrollToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        slides[currentSlide].scrollIntoView({ behavior: 'smooth', inline: 'start' });
+        updateNavState();
+      }
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentSlide > 0) scrollToSlide(currentSlide - 1);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentSlide < totalSlides - 1) scrollToSlide(currentSlide + 1);
+    });
+
+    // Keyboard Arrow Navigation Listener
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        if (currentSlide < totalSlides - 1) {
+          e.preventDefault();
+          scrollToSlide(currentSlide + 1);
+        }
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        if (currentSlide > 0) {
+          e.preventDefault();
+          scrollToSlide(currentSlide - 1);
+        }
+      }
+    });
+
+    // Sync state with manual scroll gestures using IntersectionObserver
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const index = Array.from(slides).indexOf(entry.target);
+          if (index !== -1) {
+            currentSlide = index;
+            updateNavState();
+          }
+        }
+      });
+    }, { root: viewport, threshold: 0.6 });
+
+    slides.forEach(slide => observer.observe(slide));
+
+    // Initialize initial state
+    updateNavState();
+  </script>
+</body>
+</html>
