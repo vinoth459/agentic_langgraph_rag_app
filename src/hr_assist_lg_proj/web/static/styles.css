@@ -262,6 +262,17 @@ input {
   overflow-x: auto;
 }
 
+.app-page #chroma-records {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.app-page #chroma-records td {
+  max-width: 420px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .app-page table {
   width: 100%;
   border-collapse: collapse;

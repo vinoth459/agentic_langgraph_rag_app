@@ -10,7 +10,10 @@ from chromadb.api.shared_system_client import SharedSystemClient
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 
-from hr_assist_lg_proj.retrieval.vector_store import build_vector_store
+from hr_assist_lg_proj.retrieval.vector_store import (
+    build_vector_store,
+    inspect_vector_store,
+)
 
 
 class CountingEmbeddings(Embeddings):
@@ -68,6 +71,20 @@ class VectorStoreTests(unittest.TestCase):
             try:
                 first_ids = build_index()
                 self.assertEqual(embeddings.document_calls, 1)
+                with patch(
+                    "hr_assist_lg_proj.retrieval.vector_store.CHROMA_DB_PATH",
+                    root / "chroma",
+                ):
+                    inspection = inspect_vector_store(handbook_path)
+                self.assertEqual(inspection["count"], 1)
+                self.assertEqual(
+                    inspection["records"][0]["document"],
+                    "Employees may request annual leave.",
+                )
+                self.assertEqual(
+                    inspection["records"][0]["metadata"],
+                    {"page": 0},
+                )
 
                 SharedSystemClient.clear_system_cache()
                 gc.collect()

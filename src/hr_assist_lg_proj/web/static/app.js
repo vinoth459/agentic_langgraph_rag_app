@@ -28,7 +28,15 @@ let csrfToken = "";
         tab.classList.toggle("active", tab.dataset.panel === panelId);
       });
       if (panelId === "history-panel") loadHistory();
-      if (panelId === "admin-panel" && currentUser.role === "admin") loadAdminSummary();
+      if (panelId === "admin-panel" && currentUser.role === "admin") {
+        loadAdminSummary().catch((error) => {
+          document.querySelector("#usage-summary").textContent = error.message;
+        });
+        loadChromaRecords().catch((error) => {
+          document.querySelector("#chroma-status").textContent = error.message;
+          document.querySelector("#chroma-status").classList.add("error");
+        });
+      }
     }
 
     function addMessage(role, content, usage = null) {
@@ -143,6 +151,49 @@ let csrfToken = "";
       summary.appendChild(table);
     }
 
+    let chromaOffset = 0;
+    async function loadChromaRecords(offset = 0) {
+      const status = document.querySelector("#chroma-status");
+      status.classList.remove("error");
+      status.textContent = "Loading stored chunks...";
+      const result = await api(`/api/admin/chroma?offset=${offset}&limit=20`);
+      chromaOffset = result.offset;
+      document.querySelector("#chroma-summary").textContent =
+        `${result.count.toLocaleString()} chunks · ${result.collection}`;
+      const container = document.querySelector("#chroma-records");
+      container.replaceChildren();
+      if (result.records.length === 0) {
+        container.textContent = "No chunks on this page.";
+      } else {
+        const table = document.createElement("table");
+        const head = document.createElement("tr");
+        ["ID", "Metadata", "Document chunk"].forEach((label) => {
+          const cell = document.createElement("th");
+          cell.textContent = label;
+          head.appendChild(cell);
+        });
+        const thead = document.createElement("thead");
+        thead.appendChild(head);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        result.records.forEach((record) => {
+          const row = document.createElement("tr");
+          [record.id, JSON.stringify(record.metadata), record.document].forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+          });
+          tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        container.appendChild(table);
+      }
+      document.querySelector("#chroma-previous").disabled = chromaOffset === 0;
+      document.querySelector("#chroma-next").disabled =
+        chromaOffset + result.records.length >= result.count;
+      status.textContent = `Showing ${result.records.length} chunks starting at ${chromaOffset}.`;
+    }
+
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => showPanel(tab.dataset.panel));
     });
@@ -189,10 +240,35 @@ let csrfToken = "";
         status.textContent = `Index refreshed. Active handbook: ${result.active_handbook}`;
         document.querySelector("#handbook-file").value = "";
         await loadAdminSummary();
+        await loadChromaRecords();
       } catch (error) {
         status.textContent = error.message;
         status.classList.add("error");
       }
+    });
+
+    document.querySelector("#refresh-chroma").addEventListener("click", () => {
+      loadChromaRecords().catch((error) => {
+        const status = document.querySelector("#chroma-status");
+        status.textContent = error.message;
+        status.classList.add("error");
+      });
+    });
+
+    document.querySelector("#chroma-previous").addEventListener("click", () => {
+      loadChromaRecords(Math.max(0, chromaOffset - 20)).catch((error) => {
+        const status = document.querySelector("#chroma-status");
+        status.textContent = error.message;
+        status.classList.add("error");
+      });
+    });
+
+    document.querySelector("#chroma-next").addEventListener("click", () => {
+      loadChromaRecords(chromaOffset + 20).catch((error) => {
+        const status = document.querySelector("#chroma-status");
+        status.textContent = error.message;
+        status.classList.add("error");
+      });
     });
 
     document.querySelector("#logout").addEventListener("click", async () => {

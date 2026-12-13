@@ -143,6 +143,7 @@ class WebAppTests(unittest.TestCase):
         csrf_token = self.login("test-user", "test-user")
         page = self.client.get("/")
         summary = self.client.get("/api/admin/summary")
+        chroma = self.client.get("/api/admin/chroma")
         upload = self.client.post(
             "/api/admin/upload",
             files={"file": ("guide.pdf", b"%PDF-test", "application/pdf")},
@@ -152,9 +153,40 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn('id="admin-tab" hidden', page.text)
         self.assertEqual(summary.status_code, 403)
+        self.assertEqual(chroma.status_code, 403)
         self.assertEqual(upload.status_code, 403)
 
+    def test_chroma_inspection_is_admin_only_and_paginates(self) -> None:
+        self.assertEqual(self.client.get("/api/admin/chroma").status_code, 401)
+        csrf_token = self.login("test-admin", "test-admin")
+        with patch(
+            "hr_assist_lg_proj.web.app.inspect_vector_store",
+            return_value={
+                "collection": "employee_handbook_test",
+                "count": 1,
+                "offset": 0,
+                "limit": 1,
+                "records": [
+                    {
+                        "id": "chunk-1",
+                        "document": "Handbook chunk",
+                        "metadata": {"page": 2},
+                    }
+                ],
+            },
+        ) as inspect:
+            response = self.client.get("/api/admin/chroma?limit=1")
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["records"][0]["document"], "Handbook chunk")
+        inspect.assert_called_once_with(
+            self.handbook_path,
+            offset=0,
+            limit=1,
+        )
+
     def test_pages_load_separate_templates_and_static_assets(self) -> None:
+        health = self.client.get("/api/health")
         login_page = self.client.get("/login")
         self.login("test-user", "test-user")
         app_page = self.client.get("/")
@@ -162,6 +194,8 @@ class WebAppTests(unittest.TestCase):
         app_script = self.client.get("/static/app.js")
         login_script = self.client.get("/static/login.js")
 
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json(), {"status": "ok"})
         self.assertEqual(login_page.status_code, 200)
         self.assertIn('<body class="login-page">', login_page.text)
         self.assertIn('href="/static/styles.css"', login_page.text)

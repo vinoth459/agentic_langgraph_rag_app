@@ -4,7 +4,7 @@ from typing import Final
 
 from hr_assist_lg_proj.enums.model_provider import ModelProvider
 
-APP_NAME: Final = "PROITBRIDGE Employee Guide Assistant"
+APP_NAME: Final = "WEKNOWTH Employee Guide Assistant"
 DEFAULT_LANGSMITH_PROJECT: Final = "employee-guide-assistant"
 
 DEFAULT_LLM_PROVIDER: Final = ModelProvider.OPENAI
@@ -23,7 +23,7 @@ GEMINI_API_KEY_ENV: Final = "GEMINI_API_KEY"
 
 DEFAULT_LOG_LEVEL: Final = "INFO"
 DEFAULT_TEMPERATURE: Final = 0.0
-DEFAULT_HANDBOOK_FILENAME: Final = "PROITBRIDGE_Employee_Handbook_2026_1.pdf"
+DEFAULT_HANDBOOK_FILENAME: Final = "WEKNOWTH_Employee_Handbook.pdf"
 DEFAULT_CHUNK_SIZE: Final = 1000
 DEFAULT_CHUNK_OVERLAP: Final = 150
 DEFAULT_RETRIEVER_K: Final = 4

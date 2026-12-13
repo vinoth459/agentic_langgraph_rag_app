@@ -4,6 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
+import chromadb
 from langchain_chroma import Chroma
 
 from hr_assist_lg_proj.config.settings import (
@@ -37,13 +38,17 @@ def _index_fingerprint(handbook_path: Path) -> str:
     return digest.hexdigest()
 
 
+def _collection_name(fingerprint: str) -> str:
+    return f"employee_handbook_{fingerprint[:32]}"
+
+
 def build_vector_store(handbook_path: Path | None = None) -> Chroma:
     """Load a persisted handbook index or create it if its inputs changed."""
     source_path = handbook_path or HANDBOOK_PATH
     pages = load_handbook(source_path)
     chunks = split_handbook(pages)
     fingerprint = _index_fingerprint(source_path)
-    collection_name = f"employee_handbook_{fingerprint[:32]}"
+    collection_name = _collection_name(fingerprint)
     document_ids = [
         hashlib.sha256(
             f"{fingerprint}:{index}:{chunk.page_content}".encode("utf-8")
@@ -79,3 +84,41 @@ def build_vector_store(handbook_path: Path | None = None) -> Chroma:
         CHROMA_DB_PATH,
     )
     return vector_store
+
+
+def inspect_vector_store(
+    handbook_path: Path,
+    *,
+    offset: int = 0,
+    limit: int = 20,
+) -> dict[str, object]:
+    """Return a read-only page of stored handbook chunks and collection counts."""
+    collection_name = _collection_name(_index_fingerprint(handbook_path))
+    client = chromadb.PersistentClient(path=str(CHROMA_DB_PATH))
+    collection = client.get_collection(name=collection_name)
+    result = collection.get(
+        limit=limit,
+        offset=offset,
+        include=["documents", "metadatas"],
+    )
+    documents = result["documents"] or []
+    metadatas = result["metadatas"] or []
+    return {
+        "collection": collection_name,
+        "count": collection.count(),
+        "offset": offset,
+        "limit": limit,
+        "records": [
+            {
+                "id": record_id,
+                "document": document,
+                "metadata": metadata or {},
+            }
+            for record_id, document, metadata in zip(
+                result["ids"],
+                documents,
+                metadatas,
+                strict=True,
+            )
+        ],
+    }

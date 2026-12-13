@@ -1,4 +1,4 @@
-# PROITBRIDGE Employee Guide Assistant
+# WEKNOWTH Employee Guide Assistant
 
 ## Problem statement
 
@@ -47,6 +47,8 @@ flowchart LR
     API --> SQLite[(SQLite conversations and usage)]
 ```
 
+![WEKNOWTH application architecture](docs/App_Architecture.png)
+
 The browser app is served by FastAPI; the terminal interface uses the same
 LangGraph workflow. The graph routes general policy questions to handbook
 retrieval, calculations and specific request checks to deterministic HR tools,
@@ -81,7 +83,8 @@ token-usage data.
 │   ├── processed/                   # Uploaded handbook PDFs (generated)
 │   └── vector_db/                   # Persistent local Chroma index (generated)
 ├── docs/
-│   ├── proitbridge_hr_assistant_deck.html # Current application presentation
+│   ├── App_Architecture.png            # Current application architecture
+│   ├── weknowth_hr_assistant_deck.html # Current application presentation
 │   └── *_walkthrough.html           # LangGraph learning walkthroughs
 ├── src/hr_assist_lg_proj/
 │   ├── cli.py                       # Terminal Q&A loop
@@ -162,15 +165,21 @@ Use Python 3.12 or newer and install the project dependencies:
 uv sync
 ```
 
-Set the provider API key(s) in the root `.env` file. The chat provider is
+Create a local `.env` from the example and set the provider API key(s):
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+The chat provider is
 selected with `LLM_PROVIDER=openai` or `LLM_PROVIDER=gemini`; the browser UI
 also lets each conversation choose OpenAI or Gemini. Embeddings use the
 independently configured `EMBEDDING_PROVIDER`. Set `OPENAI_API_KEY` or
 `GOOGLE_API_KEY` (`GEMINI_API_KEY` is also accepted for Google).
 
-The default handbook path is
-`data/source/PROITBRIDGE_Employee_Handbook_2026_1.pdf`; place the PDF there or
-set `HANDBOOK_PATH` to its location. On first startup, or after a handbook,
+The default handbook is the bundled
+`data/source/WEKNOWTH_Employee_Handbook.pdf`; set `HANDBOOK_PATH` in `.env` to
+another PDF if needed. On first startup, or after a handbook,
 embedding configuration, or chunk setting change, the app creates a Chroma
 collection under `artifacts/vector_db/`. Existing matching collections are
 reused. Old collections are retained for reuse; deleting
@@ -187,6 +196,20 @@ Then open `http://127.0.0.1:8000`. Start the terminal assistant instead with:
 ```powershell
 uv run hr-assist-lg-proj
 ```
+
+### Verify the running app and inspect ChromaDB
+
+The health endpoint confirms the web server is responding:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+```
+
+Sign in to the browser as the administrator and open **Admin → ChromaDB index**.
+The read-only index view shows the active collection name, stored chunk count,
+chunk IDs, page metadata, and document text, with paging controls. The data is
+read directly from `artifacts/vector_db/`; administrator authentication is
+required. The admin view also shows the active handbook and token usage.
 
 For local demonstrations, the default accounts are `admin` / `admin` and
 `user` / `user`. Change these credentials and set a strong `SESSION_SECRET`

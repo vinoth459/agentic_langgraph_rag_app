@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Employee Guide Assistant</title>
+  <title>WEKNOWTH Employee Guide Assistant</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body class="app-page">
   <header>
-    <strong>Employee Guide Assistant</strong>
+    <strong>WEKNOWTH Employee Guide Assistant</strong>
     <div><span id="identity"></span> <button id="logout">Sign out</button></div>
   </header>
   <nav>
@@ -52,6 +52,18 @@
         </div>
       </form>
       <p id="upload-status" class="status" role="status"></p>
+      <h3>ChromaDB index</h3>
+      <p class="muted">Read-only view of the active handbook chunks stored in the persistent vector index.</p>
+      <div class="toolbar">
+        <button id="refresh-chroma">Refresh index view</button>
+        <span id="chroma-summary" class="muted"></span>
+      </div>
+      <p id="chroma-status" class="status" role="status"></p>
+      <div id="chroma-records"></div>
+      <div class="toolbar">
+        <button id="chroma-previous" disabled>Previous</button>
+        <button id="chroma-next" disabled>Next</button>
+      </div>
       <h3>All-account token summary</h3>
       <div id="usage-summary">Loading...</div>
     </section>

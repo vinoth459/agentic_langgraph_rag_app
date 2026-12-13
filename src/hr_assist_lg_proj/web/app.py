@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Callable
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from langchain_core.callbacks import UsageMetadataCallbackHandler
@@ -42,6 +42,7 @@ from hr_assist_lg_proj.graph.state import HRState
 from hr_assist_lg_proj.graph.workflow import build_graph
 from hr_assist_lg_proj.providers.chat import create_chat_model
 from hr_assist_lg_proj.retrieval.retriever import build_retriever
+from hr_assist_lg_proj.retrieval.vector_store import inspect_vector_store
 from hr_assist_lg_proj.web.auth import authenticate, validate_account_configuration
 from hr_assist_lg_proj.web.repository import ConversationRepository
 
@@ -185,7 +186,7 @@ def create_app(
         yield
 
     application = FastAPI(
-        title="Employee Guide Assistant",
+        title="WEKNOWTH Employee Guide Assistant",
         lifespan=lifespan,
     )
     application.mount(
@@ -199,6 +200,10 @@ def create_app(
         same_site="lax",
         https_only=SESSION_COOKIE_SECURE,
     )
+
+    @application.get("/api/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
 
     @application.get("/", response_class=HTMLResponse)
     def home(request: Request) -> Response:
@@ -379,6 +384,18 @@ def create_app(
             "active_handbook": handbook.name if handbook is not None else None,
             "usage": request.app.state.repository.get_usage_summary(),
         }
+
+    @application.get(
+        "/api/admin/chroma",
+        dependencies=[Depends(require_admin)],
+    )
+    def admin_chroma(
+        request: Request,
+        offset: int = Query(default=0, ge=0),
+        limit: int = Query(default=20, ge=1, le=50),
+    ) -> dict[str, object]:
+        handbook: Path = request.app.state.active_handbook
+        return inspect_vector_store(handbook, offset=offset, limit=limit)
 
     @application.post(
         "/api/admin/upload",
